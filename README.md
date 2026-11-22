@@ -766,6 +766,13 @@ node ~/.agents/skills/archify/bin/archify.mjs finalize architecture \
 
 ## 八、版本
 
-**v1.0.0** — 从 `backup-docs/` 的 7 份源文件拆成 10 个 skill + 7 个角色 + 2 份模板；八道门、三次审查、两轮上限、链版本与项目级版本两条线定型。
+**v1.1.0** — 与 `backup-docs/` 全量逐字对齐后定版。
+
+| 版本 | 改了什么 |
+|---|---|
+| **v1.0.0** | 从 `backup-docs/` 的 7 份源文件拆成 10 个 skill + 7 个角色 + 2 份模板；八道门、三次审查、两轮上限、链版本与项目级版本两条线定型 |
+| **v1.1.0** | ① `templates/AGENTS.md` 补回被截掉的 4 整节（8.1 子代理当场验、九 任务分级、十 八道门、十一 返工与并行），614 行 / 12 节，与 `backup-docs/01` 逐字一致<br>② `init-environment` 补回整份安装手册（skills 市场、`grill-with-docs` 取舍、7 角色 skill/MCP 对照、OpenDesign 三步、Archify 全套含 `https://` 修正）<br>③ 7 角色可用工具表恢复 `backup-docs/03` 的「流程」列，改为四列 `类型/名称/用途/流程`，45 条用途 + 24 条流程逐字命中<br>④ 7 角色 `description` 还原为 `backup-docs/02` 原话<br>⑤ 修全部失效指针（`project-layout` 路径、`4.1.2/4.1.4` 章节号、`4.6.1` 节名、`05-test` 的「同上」、旧 7 份文件名）<br>⑥ `00-readme` 的计数矛盾还原为源文件原话，未擅改<br>⑦ README 重写：产物完整目录树、角色→门→产物对照表、全景循环、产物文首三行头、已知缺口 |
+
+**版本口径**：这是**分发版本**，不是链版本。链版本（`vX.Y.Z` 写进产物文件名）是另一套，见 4.3.4。
 
 原始素材在 `backup-docs/`，只读，用于溯源。**活版本就是本仓库根目录下的 `skills/`、`agents/`、`templates/`。**
