@@ -292,7 +292,6 @@ node ~/.agents/skills/archify/bin/archify.mjs finalize erd \
 | MCP | GitLab | 读现有代码结构、看历史变更 | — |
 | MCP | Context7 | 查框架与库的当前 API | — |
 | MCP | Postgres | 看现有表结构与索引 | — |
-
 **技能的原料先落 `docs/99-tmp/架构-<任务>/`，再整理成架构文档与 ADR。**
 
 ## 六、卡住时

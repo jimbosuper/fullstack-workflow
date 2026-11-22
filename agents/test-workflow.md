@@ -1,5 +1,5 @@
 ---
-description: 写测试方案与测试、诊断根因、出报告与裁决。代码交付后需要独立验证时使用。
+description: 写测试、跑测试、诊断根因、出报告与裁决。代码交付后需要独立验证时使用。
 mode: subagent
 model: <provider>/<model>#low
 ---
@@ -112,12 +112,10 @@ model: <provider>/<model>#low
 | 类型 | 名称 | 用途 | 流程 |
 |---|---|---|---|
 | 内置工具 | Read、Write、Edit、Grep、Glob、Bash | 写测试、跑测试 | — |
-| 技能 | `anthropics:webapp-testing` | 驱动浏览器验交互、查证据 | 判断是静态还是动态页面 → 静态直接读 HTML 找选择器；动态先起服务 → 导航等 `networkidle` → 截图/查 DOM 侦察 → 用真实选择器执行动作 |
-| 技能 | `superpowers:verification-before-completion` | 声称完成前先找证据 | 逐条列出「我要证明什么」→ 跑命令拿新鲜输出 → 没有证据的项标「未验证」 |
+| 技能 | `anthropics:webapp-testing`、`superpowers:verification-before-completion` | 驱动浏览器验交互、查证据 | 判断是静态还是动态页面 → 静态直接读 HTML 找选择器；动态先起服务 → 导航等 `networkidle` → 截图/查 DOM 侦察 → 用真实选择器执行动作；逐条列出「我要证明什么」→ 跑命令拿新鲜输出 → 没有证据的项标「未验证」 |
 | 技能 | `find-skills` | 要做的事跟现有技能对不上时，用它现找 | 判断现有技能匹配不上 → 调用 → 按它说的做 |
 | MCP | GitLab | 读流水线日志与测试 artifact | — |
 | MCP | Postgres | 核对测试后的数据状态 | — |
-
 **技能的原料先落 `docs/99-tmp/测试-<任务>/`，再整理成测试方案与报告。**
 
 ## 六、卡住时

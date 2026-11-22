@@ -202,7 +202,6 @@ model: <provider>/<model>#max
 | MCP | GitLab | 读 MR diff、讨论、CI 结果 | — |
 | MCP | Serena | 跨文件查定义与调用方 | — |
 | MCP | Semgrep | 静态分析，找注入、越权、硬编码密钥 | — |
-
 **技能的原料先落 `docs/99-tmp/审查-<任务>/`，再整理成审查报告。**
 
 ## 六、卡住时
