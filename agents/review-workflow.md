@@ -193,15 +193,15 @@ model: <provider>/<model>#max
 
 **下面写死的是常用技能。不够用时用 `find-skills` 现找。**
 
-| 类型 | 名称 | 用途 |
-|---|---|---|
-| 内置工具 | Read、Grep、Glob、Bash | 读、搜索、看差异 |
-| 技能 | `code-review`（内置） | 读 diff 找正确性问题（**只用于代码，不用于产物**） |
-| 技能 | `superpowers:verification-before-completion` | 查作者的「已验证」是不是真的 |
-| 技能 | `find-skills` | 要做的事跟现有技能对不上时，用它现找 |
-| MCP | GitLab | 读 MR diff、讨论、CI 结果 |
-| MCP | Serena | 跨文件查定义与调用方 |
-| MCP | Semgrep | 静态分析，找注入、越权、硬编码密钥 |
+| 类型 | 名称 | 用途 | 流程 |
+|---|---|---|---|
+| 内置工具 | Read、Grep、Glob、Bash | 读、搜索、看差异 | — |
+| 技能 | `code-review`（内置） | 读 diff 找正确性问题（**只用于代码，不用于产物**） | 在全新子代理里读改动 → 按严重度列发现 → 只出结论不改码 |
+| 技能 | `superpowers:verification-before-completion` | 查作者的「已验证」是不是真的 | 要他给命令与输出 → 对不上就标未验证 → 写进审查报告 |
+| 技能 | `find-skills` | 要做的事跟现有技能对不上时，用它现找 | 判断现有技能匹配不上 → 调用 → 按它说的做 |
+| MCP | GitLab | 读 MR diff、讨论、CI 结果 | — |
+| MCP | Serena | 跨文件查定义与调用方 | — |
+| MCP | Semgrep | 静态分析，找注入、越权、硬编码密钥 | — |
 
 **技能的原料先落 `docs/99-tmp/审查-<任务>/`，再整理成审查报告。**
 

@@ -122,15 +122,17 @@ TD 里要写清三件事：
 
 **下面写死的是常用技能。不够用时用 `find-skills` 现找。**
 
-| 类型 | 名称 | 用途 |
-|---|---|---|
-| 内置工具 | Read、Write、Edit、Grep、Glob、Bash | 读写、搜索、执行 |
-| 技能 | `superpowers:test-driven-development`、`superpowers:systematic-debugging`、`superpowers:executing-plans` | 先测后写、定位根因、按序推进 |
-| 技能 | `find-skills` | 要做的事跟现有技能对不上时，用它现找 |
-| MCP | GitLab | 建分支、开 MR、看 CI |
-| MCP | Context7 | 查框架 API，防幻觉 |
-| MCP | Postgres | 验证迁移结果、查数据结构 |
-| MCP | Chrome DevTools | 看 console、网络请求、性能 |
+| 类型 | 名称 | 用途 | 流程 |
+|---|---|---|---|
+| 内置工具 | Read、Write、Edit、Grep、Glob、Bash | 读写、搜索、执行 | — |
+| 技能 | `superpowers:test-driven-development` | 先测后写、定位根因、按序推进 | 写用例 → **跑一次确认它失败** → 写最小实现 → 跑通 → 再重构 |
+| 技能 | `superpowers:systematic-debugging` | 定位根因，不打补丁 | 复现 → 缩小范围 → 提假设 → 验证假设 → 找到根因 → 再修 |
+| 技能 | `superpowers:executing-plans` | 按计划的清单逐条推进 | 取一条 → 做完即验证 → 记结果 → 下一条；不跳步、不并步 |
+| 技能 | `find-skills` | 要做的事跟现有技能对不上时，用它现找 | 判断现有技能匹配不上 → 调用 → 按它说的做 |
+| MCP | GitLab | 建分支、开 MR、看 CI | — |
+| MCP | Context7 | 查框架 API，防幻觉 | — |
+| MCP | Postgres | 验证迁移结果、查数据结构 | — |
+| MCP | Chrome DevTools | 看 console、网络请求、性能 | — |
 
 **技能的原料先落 `docs/99-tmp/开发-<任务>/`，再整理成技术方案与实现记录。** 代码本身不受此限，直接进 `src/`。
 

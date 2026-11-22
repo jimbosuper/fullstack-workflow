@@ -269,15 +269,15 @@ node ~/.agents/skills/archify/bin/archify.mjs finalize erd \
 
 **下面写死的是常用技能。不够用时用 `find-skills` 现找。**
 
-| 类型 | 名称 | 用途 |
-|---|---|---|
-| 内置工具 | Read、Write、Edit、Grep、Glob、Bash | 写架构文档、跑 Archify CLI |
-| **skill + CLI** | **`archify`** | **出架构图示、状态机、ER 图**，每个产物四校验 |
-| 技能 | `superpowers:writing-plans` | 列方案比代价、写 ADR |
-| 技能 | `find-skills` | 要做的事跟现有工具对不上时，用它现找 |
-| MCP | GitLab | 读现有代码结构、看历史变更 |
-| MCP | Context7 | 查框架与库的当前 API |
-| MCP | Postgres | 看现有表结构与索引 |
+| 类型 | 名称 | 用途 | 流程 |
+|---|---|---|---|
+| 内置工具 | Read、Write、Edit、Grep、Glob、Bash | 写架构文档、跑 Archify CLI | — |
+| **skill + CLI** | **`archify`** | **出架构图示、状态机、ER 图**，每个产物四校验 | 每个写一份 candidate.json → 各跑一次 finalize（四校验）→ 看交叉建议 → 调坐标重跑。**finalize 必带 `--out-dir docs/99-tmp/架构-<任务>/receipts/`**，否则 4 个 json 收据会落在业务目录里 |
+| 技能 | `superpowers:writing-plans` | 列方案比代价、写 ADR | 列 2–3 个方案 → 各写代价 → 定一个 → 按 Context/Decision/Consequences/Alternatives 落文 |
+| 技能 | `find-skills` | 要做的事跟现有工具对不上时，用它现找 | 判断现有技能匹配不上 → 调用 → 按它说的做 |
+| MCP | GitLab | 读现有代码结构、看历史变更 | — |
+| MCP | Context7 | 查框架与库的当前 API | — |
+| MCP | Postgres | 看现有表结构与索引 | — |
 
 **技能的原料先落 `docs/99-tmp/架构-<任务>/`，再整理成架构文档与 ADR。**
 

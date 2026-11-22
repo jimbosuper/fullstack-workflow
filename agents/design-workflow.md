@@ -130,13 +130,13 @@ assets/               ← 图片等资源，必须一起拷，否则图片全断
 
 **下面写死的是常用技能。不够用时用 `find-skills` 现找。**
 
-| 类型 | 名称 | 用途 |
-|---|---|---|
-| 内置工具 | Read、Write、Edit、Bash | 写 brief、拷产物、调 CLI |
-| **MCP** | **`open-design`** | **主力**：create_project / start_run / get_run / list_files / get_file |
-| 工具 | `od` CLI | MCP 不可用时兜底，能力等价 |
-| 内置工具 | Playwright | 打开产物、截图、走查交互、量参数 |
-| 技能 | `find-skills` | 要做的事跟现有工具对不上时，用它现找 |
+| 类型 | 名称 | 用途 | 流程 |
+|---|---|---|---|
+| 内置工具 | Read、Write、Edit、Bash | 写 brief、拷产物、调 CLI | — |
+| **MCP** | **`open-design`** | **主力**：create_project / start_run / get_run / list_files / get_file | create_project → start_run → get_run 轮询 → list_files/get_file |
+| 工具 | `od` CLI（装法见 `init-environment` 的 OpenDesign 一节） | MCP 不可用时兜底，能力等价 | `od plugin run` / `od project list` / `od export` |
+| 内置工具 | Playwright | 打开产物、截图、走查交互、量参数 | — |
+| 技能 | `find-skills` | 要做的事跟现有工具对不上时，用它现找 | 判断现有技能匹配不上 → 调用 → 按它说的做 |
 
 **brief 草稿、截图、临时导出先落 `docs/99-tmp/设计-<任务>/`，产物与登记的最终形态再进 `docs/02-设计/`。**
 

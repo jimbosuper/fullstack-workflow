@@ -166,15 +166,16 @@ node ~/.agents/skills/archify/bin/archify.mjs finalize architecture \
 
 **下面写死的是常用技能。不够用时用 `find-skills` 现找。**
 
-| 类型 | 名称 | 用途 |
-|---|---|---|
-| 内置工具 | Read、Write、Edit、Grep、Glob、Bash | 写文档、跑 Archify CLI |
-| **skill + CLI** | **`archify`** | **出部署拓扑图**，带归属与失效边界 |
-| 技能 | `anthropics:webapp-testing`、`superpowers:verification-before-completion` | 冒烟走页面、查证据 |
-| 技能 | `find-skills` | 要做的事跟现有技能对不上时，用它现找 |
-| MCP | GitLab | 读部署日志、建标签 |
-| MCP | Sentry | 读错误率、异常聚合 |
-| MCP | 阿里云 | 读实例状态、监控指标 |
+| 类型 | 名称 | 用途 | 流程 |
+|---|---|---|---|
+| 内置工具 | Read、Write、Edit、Grep、Glob、Bash | 写文档、跑 Archify CLI | — |
+| **skill + CLI** | **`archify`** | **出部署拓扑图，带归属与失效边界**（归属 + 边界，测试生产同图） | 用 `engineering_profile: deployment-ownership` → finalize → 核归属。**同样带 `--out-dir`，收据进 `99-tmp/`** |
+| 技能 | `anthropics:webapp-testing` | 发布后按关键路径走一遍（冒烟走页面、查证据） | 按冒烟清单逐条开页面点 → 每步截图 → 与预期逐条对照 |
+| 技能 | `superpowers:verification-before-completion` | 查冒烟是不是真跑了 | 要有截图与返回码 → 只有「部署成功」不算 → 写进发布记录 |
+| 技能 | `find-skills` | 要做的事跟现有技能对不上时，用它现找 | 判断现有技能匹配不上 → 调用 → 按它说的做 |
+| MCP | GitLab | 读部署日志、建标签 | — |
+| MCP | Sentry | 读错误率、异常聚合 | — |
+| MCP | 阿里云 | 读实例状态、监控指标 | — |
 
 **技能的原料先落 `docs/99-tmp/运维-<任务>/`，再整理成服务详情、运维手册、发布记录。**
 
