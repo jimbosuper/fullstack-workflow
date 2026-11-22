@@ -163,7 +163,9 @@ cp templates/AGENTS.md ~/.config/opencode/AGENTS.md
 
 **已有 `AGENTS.md` 的先看内容再决定覆盖还是合并**，直接覆盖会冲掉你自己写的规则。
 
-**⚠️ 目前仓库里的 `templates/AGENTS.md` 只有 9 节，比机器上在用的 12 节少三节**（任务分级、八道门、返工与并行）。**这一份不要直接覆盖**，见第七节缺口 1。合并时以机器上那份的这三节为准。
+**仓库里这份已是完整版**：614 行、12 节，与 `backup-docs/01-全局AGENTS模板.md` 逐字一致（只改了一处过时指针）。包含任务分级、八道门、返工与并行。装完用下面这条验：12 个 `##` 节题、能搜到「八道门」。
+
+**但如果你机器上装的是旧版（写「四道门」、门 3 叫验收、用「已批准」），直接 `cp` 覆盖是对的**——旧版和 7 个 skill 讲的不是同一套门，必须换掉。
 
 ### 2.5 初始化项目（每个新仓库一次）
 
@@ -189,9 +191,9 @@ ls ~/.config/opencode/agents/ | wc -l
 # 2. skill：应为 8（7 个岗位 + full-workflow），另加 init-* 两个
 ls ~/.agents/skills/ | grep -c workflow
 
-# 3. 全局规则在。注意：仓库里的 templates/AGENTS.md 目前只有 9 节，
-#    缺「任务分级 / 八道门 / 返工并行」，见第七节已知缺口 1
+# 3. 全局规则：应为 12 个 ## 节题，且能搜到「八道门」
 grep -c "^## " ~/.config/opencode/AGENTS.md
+grep -c "八道门" ~/.config/opencode/AGENTS.md
 
 # 4. MCP 连上了
 opencode mcp list | grep connected
@@ -731,7 +733,8 @@ node ~/.agents/skills/archify/bin/archify.mjs finalize architecture \
 | MCP 显示 needs authentication | 远程 server 要 OAuth | 会话里跑 `/mcps` 登录 |
 | 子代理读不到文件 | 路径写成了相对当前目录 | 一律用项目根开始的相对路径 |
 | 一次派了多个角色 | 没读到「一次只派一个环节」 | 确认全局 `AGENTS.md` 装的是本仓库 `templates/AGENTS.md` |
-| `AGENTS.md` 装完少了分级和门的规则 | 仓库那份只有 9 节，缺最核心的三节 | 别直接覆盖；合并到现有的 12 节版本，见第七节缺口 1 |
+| `AGENTS.md` 装完少了分级和门的规则 | 装的是旧的残缺版（9 节，缺第九/十/十一节） | 重新 `cp templates/AGENTS.md`；验 12 个 `##` 节题 |
+| `AGENTS.md` 里写「四道门 / 已批准」 | 装的是更旧的版本，和 skills 的两套门对不上 | 用 `templates/AGENTS.md` 覆盖；验能搜到「八道门」 |
 | 睡一觉让它跑完，早上全是返工 | 门必须人过 | 不设预授权批量过门，见 3.8 |
 | OpenDesign 连不上 | daemon 端口变了，或没开桌面版 | 重查端口改 `--daemon-url` |
 | Archify 报 clone timeout | 没走代理，或源写成 `archify.si` | 导出 `https_proxy`；源写 `https://archify.si` |
@@ -748,15 +751,16 @@ node ~/.agents/skills/archify/bin/archify.mjs finalize architecture \
 
 | # | 位置 | 说明 |
 |---|---|---|
-| 1 | `templates/AGENTS.md`（254 行） | **比 `~/.config/opencode/AGENTS.md`（400 行）少了三节：任务分级、八道门、返工与并行。** 照 2.4 直接 `cp` 装，会把最核心的三节丢掉。第 21 行还写着「分级规则见第九节」，而第九节现在是「上下文」；末尾「## 九、上下文」下挂「### 12.1 上下文压缩」，节号断裂。**修好之前，2.4 那一步应改为合并，不要覆盖** |
+| 1 | `~/.config/opencode/AGENTS.md` | **机器上装的是旧版**：写「四道门」、门 3 叫验收、用「已批准」，而 7 个 skill 讲的是「八道门」、门 3 = 架构、门 7 = 验收、统一叫「放行」。**旧的全局规则和 skills 是两套门**。修法：用 `templates/AGENTS.md`（614 行/12 节，与 `backup-docs/01` 一致）覆盖。这是全局配置，不在本仓库内，需单独确认 |
 | 2 | `agents/*.md` | `model` 全是 `<provider>/<model>#…` 占位。`cp` 装过去之前必须改，见 2.3 |
 | 3 | `agents/*.md` vs `skills/*-workflow/SKILL.md` | 同一份内容双写，除头部外完全重复。改规则要改两处，容易漂 |
 | 4 | `agents/*.md` | frontmatter 只有 `description / mode / model`，**没有 `permissions` 段**。需要路径级硬约束时自己补 |
-| 5 | 各角色「可用工具」表 | 写了 `superpowers:*`、`mattpocock:grill-me`、`code-review`、`find-skills`，但命名与本机 `~/.agents/skills/` 里的扁平名（`brainstorming`、`executing-plans`…）不完全一致，`code-review` 与 `find-skills` 未随本仓库提供 |
-| 6 | `skills/init-environment/SKILL.md` | archify 的装法写成 `npx skills add archify.si`，缺 `https://`——照它跑会报 `repository does not exist`。第 59 行还写「见 README 的 OpenDesign 一节」，而本 README 已改版，指代可能失配 |
-| 7 | `doc-templates/00-readme.md` | 「状态定义八种固定」与完成检查「九种内」不一致，实际表里 17 种 |
-| 8 | `doc-templates/05-test.md` | 「这份不设门——同上」，拆成独立文件后没有「上文」，指代失效 |
-| 9 | 本仓库无 LICENSE、无 `.gitignore`、无 CI | 对外分发前需定；目前靠人工 `grep` 查双写一致性与占位残留 |
+| 5 | 各角色「可用工具」表 + `init-environment` 4.1 | 沿用源文件写法 `superpowers:brainstorming` / `mattpocock:grill-me`，但 OpenCode 的 skill ID 是目录名，本机装的是扁平名（`brainstorming`、`executing-plans`…）。**要调用得写扁平名**；`code-review`、`find-skills` 本仓库不提供 |
+| 6 | 外部 skill 依赖 | `superpowers:*` 系列与 `anthropics:webapp-testing` 需先 `/plugin marketplace add obra/superpowers` 与 `anthropics/skills`。装法已写进 `init-environment` 4.1 与第五节，但**不是本仓库自带** |
+| 7 | `doc-templates/00-readme.md` | 源文件就有的计数矛盾：「八种固定」vs 完成检查「九种内」vs 表里实际 17 种。**已在文内加注说明，未擅改**——要统一成哪个数需要你定 |
+| 8 | 本仓库无 LICENSE、无 CI | 对外分发前需定；目前靠人工 `grep` 查双写一致性与占位残留 |
+
+**上一轮报过的另外几条已按 `backup-docs/` 修完**：`templates/AGENTS.md` 补回 4 整节、`init-environment` 补回安装细节与角色工具表、`init-project` 路径、`07-review` 章节号、`05-test` 的「同上」、`architect` 的节名、`archify.si` 缺 https。
 
 ---
 

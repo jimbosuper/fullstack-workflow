@@ -215,7 +215,7 @@ node ~/.agents/skills/archify/bin/archify.mjs finalize lifecycle \
 
 **产出 `06-ER图/<N>-<域>.html`：`erd` 类型，table-first，显示每一个物理字段。恒为目录，文件名带序号，不建 `index.html`。**
 
-**一张图最多 12 张表；超过 12 张就必须拆成多个图文件，不许「只画主干，其余看文字」。** 拆法见 `full-workflow skill 的 references/doc-templates/03-architecture.md` 的 ER 拆图一节；覆盖面对账用 `schema.sql` 的 `CREATE TABLE` 逐表核对，差集非空时每张表都要进 `05-数据库设计.md` 的「图缺口清单」。
+**一张图最多 12 张表；超过 12 张就必须拆成多个图文件，不许「只画主干，其余看文字」。** 拆法见 `full-workflow` skill 的 `references/doc-templates/03-architecture.md` 第 4.6.1 节「一次只画 8–12 张表」；覆盖面对账用 `schema.sql` 的 `CREATE TABLE` 逐表核对，差集非空时每张表都要进 `05-数据库设计.md` 的「图缺口清单」。
 
 | 要求 | 说明 |
 |---|---|

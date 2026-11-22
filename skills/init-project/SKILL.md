@@ -71,7 +71,7 @@ find docs -type d | sort
 | 节 | 内容 |
 |---|---|
 | 一、技术栈 | **带版本，不写「最新」** |
-| 二、项目目录 | 指向 `docs/99-模板文档/project-layout.md` |
+| 二、项目目录 | 指向 `docs/99-模板文档/skills/full-workflow/references/project-layout.md` |
 | 三、编码规范 | 只说本项目特有的，通用规范见 `04-开发/01-代码规范.md` |
 | 四、基本命令 | **只写真实跑得通的**，跑不通的删掉 |
 | 五、验证清单 | 什么算通过 |
