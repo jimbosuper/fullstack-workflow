@@ -38,7 +38,7 @@ model: <provider>/<model>#low
 |---|---|
 | `deploy/` | 部署配置与脚本 |
 | `docs/06-运维/01-服务详细情况/01-服务详细情况.md` | 服务介绍 + 测试/生产两套环境全量实况 |
-| `docs/06-运维/02-部署拓扑/01-<环境>_部署拓扑.html` | **Archify 产物**：测试 + 生产，带归属与边界 |
+| `docs/06-运维/02-部署拓扑/01-<环境>_部署拓扑.html` | **Archify 产物**：测试 + 生产，带归属与边界；业务目录里只有它和它的 `.delivery.json` |
 | `docs/06-运维/03-运维手册/01-运维手册.md` | 查看、启停、改、新增、删除、备份、回滚、故障 |
 | `docs/06-运维/04-发布记录/01-发布记录.md` | 单份追加表 |
 | `docs/99-tmp/运维-*/` | 临时区；**技能产出的原料都放这里** |
@@ -124,8 +124,21 @@ docs/06-运维/02-部署拓扑/
 
 ```bash
 node ~/.agents/skills/archify/bin/archify.mjs finalize architecture \
-  candidate.json 06-运维/02-部署拓扑/01-<环境>_部署拓扑.html --quality showcase --json
+  docs/99-tmp/运维-<任务>/部署拓扑.json \
+  docs/06-运维/02-部署拓扑/01-<环境>_部署拓扑.html --quality showcase --json \
+  --out-dir docs/99-tmp/运维-<任务>/03-receipts/
 ```
+
+**四个文件的去向，只有两类进 `docs/`：**
+
+| 文件 | 去哪 |
+|---|---|
+| `01-<环境>_部署拓扑.html` | `06-运维/02-部署拓扑/`（**唯一进业务目录的产物**） |
+| `01-<环境>_部署拓扑.delivery.json` | 同上——**Archify 强制写在 html 旁边，`--out-dir` 搬不走**，是「这图不是手改的」封条 |
+| 源规格 `部署拓扑.json` | `docs/99-tmp/运维-<任务>/`，**不进业务目录** |
+| `finalize` / `finalize-summary` / `browser-check` 收据 | `docs/99-tmp/运维-<任务>/03-receipts/`（`--out-dir`） |
+
+**业务目录里除了 html 与那个 `.delivery.json`，不许有别的文件**（源 json、`*.visual-check.*`、截图都不许）。改图就改 `docs/99-tmp/` 里的源规格再跑一次 finalize——**不要手改 html**，手改会让 `.delivery.json` 里的哈希对不上，`check` 直接报 `delivery/provenance-mismatch`。
 
 **变量清单、规格表这些仍在 `06-运维/01-服务详细情况/01-服务详细情况.md`**，图只回答「跑在哪、归谁、怎么连」。
 
@@ -141,6 +154,7 @@ node ~/.agents/skills/archify/bin/archify.mjs finalize architecture \
 - 发布记录已追加一行
 - 服务详情、部署拓扑与运维手册与实际一致
 - 部署拓扑的 finalize 四校验全过
+- **`docs/06-运维/02-部署拓扑/` 下只有 `.html` 与 `.delivery.json`**：`find docs/06-运维/02-部署拓扑 -name '*.json' ! -name '*.delivery.json'` 无输出；源规格与收据都在 `docs/99-tmp/运维-<任务>/`
 - 每个 `database` 节点都在 `security-group` 里
 - 每条跨边界连线都写了机制（协议 + 端口）
 - **服务详细情况 / 部署拓扑 / 运维手册三份的文首「放行」行是 `待确认`**——**门 3** 上人做的事：核对「机器、端口、边界和真实环境一致吗」
@@ -157,7 +171,7 @@ node ~/.agents/skills/archify/bin/archify.mjs finalize architecture \
 | 类型 | 名称 | 用途 | 流程 |
 |---|---|---|---|
 | 内置工具 | Read、Write、Edit、Grep、Glob、Bash | 写文档、跑 Archify CLI | — |
-| **skill + CLI** | **`archify`** | **出部署拓扑图**，带归属与失效边界 | 用 `engineering_profile: deployment-ownership` → finalize → 核归属。**同样带 `--out-dir`，收据进 `99-tmp/`** |
+| **skill + CLI** | **`archify`** | **出部署拓扑图**，带归属与失效边界 | 用 `engineering_profile: deployment-ownership` → finalize → 核归属。**源规格放 `99-tmp/`，收据用 `--out-dir` 进 `99-tmp/`，业务目录只留 html + `.delivery.json`** |
 | 技能 | `anthropics:webapp-testing`、`superpowers:verification-before-completion` | 冒烟走页面、查证据 | 按冒烟清单逐条开页面点 → 每步截图 → 与预期逐条对照；要有截图与返回码 → 只有「部署成功」不算 → 写进发布记录 |
 | 技能 | `find-skills` | 要做的事跟现有技能对不上时，用它现找 | 判断现有技能匹配不上 → 调用 → 按它说的做 |
 | MCP | GitLab | 读部署日志、建标签 | — |

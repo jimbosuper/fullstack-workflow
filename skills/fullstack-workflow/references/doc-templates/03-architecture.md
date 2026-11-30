@@ -518,7 +518,8 @@ volumes:
 
 ```bash
 node ~/.agents/skills/archify/bin/archify.mjs finalize erd \
-  candidate.json 03-架构/06-ER图/01-<域>_ER图_v<版本>.html --quality standard --json \
+  docs/99-tmp/架构-<任务>/erd-<N>-<域>.json \
+  docs/03-架构/06-ER图/01-<域>_ER图_v<版本>.html --quality standard --json \
   --out-dir docs/99-tmp/架构-<任务>/03-receipts/
 ```
 

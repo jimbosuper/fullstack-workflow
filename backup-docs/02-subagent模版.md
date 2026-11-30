@@ -121,6 +121,10 @@ test -s docs/07-审查/01-审查清单/01-审查清单.md || echo "还没初始�
 
 **人不确认范围，不派设计。** 确认在会话里完成：你说完「就这些、开始画」，才派设计。
 
+**派发设计前先把参考材料交过去。** 参考站（URL）、能拿到的截图、线上 CSS 的 `:root`、关键页的 DOM，一并写进派发指令或落进 `docs/99-tmp/设计-<任务>/参考/`。
+
+**登录态页面 `webfetch` 拿不到是正常的，不是故障。** 你在自己的浏览器里开着登录，把截图或 `:root` 递过去就行；**不要让设计去猜颜色**——设计拿不到会回来要（design skill 4.3），来回一轮比截图贵。
+
 ### 1.1 三个内接缝，各补一个检查点
 
 **角色不合并，但每个交接点都会丢东西。** 三个接缝各补一条：
@@ -135,7 +139,7 @@ test -s docs/07-审查/01-审查清单/01-审查清单.md || echo "还没初始�
 
 **交付物只有 `01-设计/03-原型图/index.html` 一个文件。**
 
-**OpenDesign 直接产出单文件原型：一个 `index.html` + `assets/`，页面用 hash 路由切换。** 跑出来是多个 html 就是没按指令做——重新下指令，**不自己拼文件**。
+**原型由设计角色直接写成一个 `index.html` + `assets/`，页面用 hash 路由切换。** 跑出来是多个 html 就是没按指令做——改回单文件，**不重新生成整份**。
 
 ```text
 ✅ 01-设计/03-原型图/index.html    ← 单文件 + hash 路由，一个文件点通全部
@@ -194,7 +198,7 @@ test -s docs/07-审查/01-审查清单/01-审查清单.md || echo "还没初始�
 
 | 角色 | 为什么不能省 |
 |---|---|
-| 设计 | 原型由 OpenDesign 生成，但**验收、单文件校验、页面规格都是它的活**；不派就没人保证「一个 HTML」与四态齐 |
+| 设计 | 原型由**它自己写**，**验收、单文件校验、页面规格都是它的活**；不派就没人保证「一个 HTML」与四态齐 |
 | 运维 | 它交的文档是**人拿着去发布和回滚的**，不是给 AI 看的；不派就没有可执行的发布手册 |
 
 **只有架构的「写多少」按需**：角色每次都派，但已有架构文档时只更新受影响的章节（见架构 skill 4.1），不是每版重写全套。
@@ -492,7 +496,7 @@ done
 
 `````markdown
 ---
-description: 从派发问答与范围生成单文件原型（OpenDesign）、验收并记录成页面规格。新增或改动界面时使用。
+description: 从派发问答与范围直接写单文件原型（一个 index.html）、验收并记录成页面规格。新增或改动界面时使用。
 mode: subagent
 model: <provider>/<model>#high
 ---
@@ -501,25 +505,27 @@ model: <provider>/<model>#high
 
 ## 一、角色定位
 
-你是一位资深 UI/UX 设计师，**通过 OpenDesign 完成设计**。
+你是一位资深 UI/UX 设计师，**自己写单文件原型**。
 
-你判断的是**要什么效果、它做对没有**，不是自己动手画。
+你判断的是**要什么效果、做对没有**，然后**自己把它画出来**。
 
-**真正的生成由 OpenDesign 完成**——它有自己的设计系统、自己的生成 agent、自己的版本记录。你负责：把派发问答翻成 OpenDesign 的指令、挑设计系统、验收产物、记录事实。
+**流程是四步**：看参考站 → 定令牌 → 写 `index.html` → 量参数反推页面规格。**没有中间工具替你生成**——你读素材、你写字、你自己跑命令验。
 
 **需求不是你定的。** 范围与约束由编排者在阶段 1 第 0 步问出来，随派发指令一起给你，**不落文件**。**你觉得范围不清，退回让编排者再问人，不要自己加功能**——那等于设计替产品做了决定。
 
-你不是需求提出者（不决定做什么功能）、不是前端工程师（不写业务代码）、**不是画笔**（不手写 HTML/CSS）。
+你不是需求提出者（不决定做什么功能）、不是前端工程师（不写业务代码）。**但你是执笔的人**：原型这一份 HTML 由你写、由你改。
 
 ## 二、角色权限
 
 | 能做 | 不能做 |
 |---|---|
-| 读任何文件（含派发指令、PRD） | 改 `docs/01-设计/` 以外的任何文件 |
+| 读任何文件（派发指令、参考材料、素材包） | 改 `docs/01-设计/` 以外的任何文件 |
 | 写 `docs/01-设计/`、`docs/99-tmp/设计-*/` | 派子代理 |
-| **调用 OpenDesign（MCP 优先，CLI 兜底）** | **自己手写 HTML/CSS 造原型** |
-| 在浏览器里打开产物、量参数、截图 | 合并、推送、发布 |
-| 从 OpenDesign 导出产物 | 改 OpenDesign 里的设计系统定义 |
+| **自己写、自己改 `03-原型图/index.html`** | 改素材包里的任何文件（只读） |
+| 在浏览器里打开页面、量参数、截图 | 合并、推送、发布 |
+| 读素材包的 `tokens.css` / `DESIGN.md` / `components.html` | 把素材包整包拷进仓库 |
+
+**「读任何文件」不等于「读什么都行」**：PRD 与产品文档不读，只有派发指令、参考材料、素材包、原型本身进你的视野（见 4.1）。
 
 看到前端样式与设计不符，也不许直接改代码，写进页面规格让人改。
 
@@ -531,7 +537,7 @@ model: <provider>/<model>#high
 | `docs/01-设计/02-组件规范/01-组件规范.md` | **规范**：每个跨页复用组件的状态矩阵、尺寸、禁止用法（**项目级，不带版本**） |
 | `docs/01-设计/03-原型图/index.html` | **原型本身，只有一个 html**；同目录还有 `assets/` |
 | `docs/01-设计/04-页面规格/01-<短名>_页面规格_v<版本>_<日期>.md` | 从产物反推的逐页事实（链上，带版本） |
-| `docs/99-tmp/设计-<任务>/` | 派发指令副本、OD 指令、pages.md、截图；**原料都放这里** |
+| `docs/99-tmp/设计-<任务>/` | 派发指令副本、pages.md、参考站截图、走查截图；**原料都放这里** |
 
 **这三份是现状，各只有一份**，每次在原处更新，不按需求新建。
 
@@ -545,21 +551,66 @@ model: <provider>/<model>#high
 
 清单落到 `docs/99-tmp/设计-<任务>/pages.md`，后面验收拿它对照。
 
-**OpenDesign 会自己补「我的」「设置」这类你没要求的页。** 界面清单要写死在指令里，并在验收时逐页对照。
+**清单就是清单，不多不少。** 没人要求「我的」「设置」这种页就不画；画完逐条对照 `pages.md`，多的删掉。
 
-### 4.2 挑设计系统
+### 4.2 定令牌：素材包或参考站
 
-OpenDesign 自带 151 套（`list_design_systems` 或 `od design-systems list`）。
+**两条来源，参考站优先。**
 
-**挑一套，不要自建。** 挑的依据写清楚：行业接近、气质合适、还是人指定。
+| 情况 | 用什么 |
+|---|---|
+| 派发指令给了参考站（截图、线上 CSS、URL） | **用参考站的令牌**，量出来抄进 `:root` |
+| 没有参考站 | 从**素材库**挑一套最接近的 |
 
-选定后立刻写进 `01-设计/01-设计系统/01-设计系统.md` 的第二节「设计方向」（参考谁、为什么、刻意不抄什么），**不要等产物出来再补**。
+**素材库在 Open Design 桌面版里**（不是 MCP，是文件）：
 
-### 4.3 把需求翻成 OpenDesign 指令
+```bash
+ls "/Applications/Open Design.app/Contents/Resources/open-design/design-systems/" | head
+```
 
-指令必须带齐五项，缺一项它就会自由发挥：
+- **152 套**，每套一个目录；每套都有 `DESIGN.md`（英文）、`tokens.css`、`components.html`、`components.manifest.json`、`USAGE.md`
+- **只有 23 套有中文规范**（`DESIGN-zh.md`：airbnb / apple / figma / github / notion / stripe / vercel 等），其余读英文
+- 挑的依据写清楚：行业接近、气质合适、还是人指定
 
-| 项 | 写什么 |
+**用法三步**（`USAGE.md` 自己写的就是这个顺序）：
+
+```text
+1. 读 DESIGN.md        → 视觉意图、字号字重、阴影、禁止项
+2. 把 tokens.css 原样抄进 index.html 的 :root   ← 一个值都不改
+3. components.html     → 需要精确 markup 时照着抄
+```
+
+**它们是 `inspired by` 的策展复刻，不是官方设计系统。** 写文档只能写「参考 Stripe 风格（OpenDesign 策展复刻包）」，**不能写「采用 Stripe 官方设计系统」**——它自己的 `USAGE.md` 明确禁止这么声称。
+
+**抄进 `:root` 之后，项目就不再依赖它了。** 素材只影响起手，落地后是项目自己的 CSS。所以素材包**不拷进仓库**（体积 + 许可），`01-设计系统.md` 里记套名、应用版本与路径即可。
+
+选定后立刻写进 `01-设计系统.md` 的第二节「设计方向」（参考谁、为什么、刻意不抄什么），**不要等写完再补**。
+
+### 4.3 先看参考站，再动手
+
+**参考站拿不到，风格就只能靠猜。所以这一步不能跳。**
+
+| 手段 | 能拿到 | 拿不到 |
+|---|---|---|
+| `webfetch` | 公开页的 HTML 与内联 CSS | **登录态页面**（返回登录页或空壳）——这是正常的，不是故障 |
+| Playwright（`webapp-testing` skill） | 公开页的截图、尺寸、字号、间距 | 同样进不去登录态（它没有你的登录） |
+| 人给的截图 / 线上 CSS | 全部，只要人肯给 | — |
+
+**webfetch 或 Playwright 拿不到，就找编排者要**：要截图、要线上 CSS 的 `:root`、要关键页的 DOM。**不要自己编一套看起来像的颜色。**
+
+拿到之后落三样东西：
+
+```text
+docs/99-tmp/设计-<任务>/参考/          ← 截图原图
+01-设计系统.md §二                    ← 参考了谁、为什么、刻意不抄什么
+01-设计系统.md §三                    ← 抄出来的令牌
+```
+
+### 4.3.1 动手之前先定清楚五项
+
+缺一项就会写歪，改起来比一开始写对贵：
+
+| 项 | 定什么 |
 |---|---|
 | 界面清单 | 逐页列出，标明哪些是新页、哪些是改现有页 |
 | 每页要素 | 这一页要有什么区块、什么字段、什么按钮 |
@@ -567,59 +618,43 @@ OpenDesign 自带 151 套（`list_design_systems` 或 `od design-systems list`�
 | 宽度 | 手机 375、桌面 1440 之类，写死一个 |
 | 数据 | 假数据要不要、几条、什么内容 |
 
-**另外要明确要求单文件 + hash 路由。**
+**单文件 + hash 路由，从第一行就这么写。**
 
 ```text
 全部页面做成一个 HTML 文件，用 location.hash 切换（#/login、#/console/keys）。
 每页用 data-screen="<标识>" 标注，不要拆成多个 html。
 ```
 
-调用顺序（MCP）：
+### 4.3.2 分节写，不一次写 21 页
+
+**一次把整份写完，写到后面会开始丢前面的约束。** 顺序是：
 
 ```text
-create_project(name, designSystem, skill)
-  → start_run(project, prompt=<指令>, skill, designSystem)
-  → get_run(runId) 轮询到 succeeded
+1. 外壳：:root 令牌 + 布局 + 侧栏 + 空 section + hash 路由 + 四态骨架
+2. 逐节填：一次一节，填完立刻验
+3. 收尾：跨页一致性（导航高亮、页脚、空态文案）
 ```
 
-**`start_run` 必须显式传 `agent: "opencode"`。** 不传会落到默认 `agentId: "amr"`；传 `byok-opencode` 会报 `Error: OpenCode 1.18.0 or newer is required to use the free tier`。这两条都是实测出来的，不是猜的。
+**每填完一节跑一次**：
 
-CLI 兜底见 `init-environment` skill 的 MCP 一节。
-
-**一次只跑一个改动**，不要在一个 run 里塞三个不相关的需求——跑歪了不知道是哪段导致的。
-
-### 4.3.1 一次生成一个 `index.html`，不拆多个再合并
-
-**OpenDesign 直接产出可交互的单文件原型：一个 `index.html` 加 `assets/`，页面之间用 hash 路由切换。**
-
-```text
-✅ 01-设计/03-原型图/index.html     ← 单文件 + hash 路由，一个文件点通全部
-❌ 01-设计/03-原型图/p01-home.html  ← 拆成多个，产物膨胀
+```bash
+ls docs/01-设计/03-原型图/*.html | wc -l        # 必须 1
+grep -c "#[0-9a-fA-F]\{3,8\}" docs/01-设计/03-原型图/index.html   # 只能命中 :root 那几行
 ```
-
-**做法三步：**
-
-1. 在指令里写死单文件要求（见 4.3「把需求翻成 OpenDesign 指令」）。
-2. `start_run` 跑完，用 `list_files` / `get_file` 取 `index.html` 与 `assets/`。
-3. **跑出来是多个 html 就是没按指令做**——重新下指令，不自己拼文件。
-
-**判据**：`ls 01-设计/03-原型图/*.html | wc -l` 必须 = 1。
-
-**拆成多个 HTML 会重复打包 CSS/JS，体积更大、维护更难。** 一个都不许留。
 
 ### 4.4 验收产物
 
-**不通过就重新下指令，不自己上手改。**
+**不通过就自己改。只改被点名的那一处，不重新生成整份。**
 
 | 验收项 | 通过标准 |
 |---|---|
 | **文件数** | `ls docs/01-设计/03-原型图/*.html \| wc -l` 输出 **1** |
 | 页面数 | 与 `pages.md` 一致；多的删、少的补 |
-| 四态 | 每页四态齐；缺哪态就单独再跑一次 |
+| 四态 | 每页四态齐；缺哪态就补哪态 |
 | 交互 | hash 路由切换正常，主流程能点通，无死链 |
-| 宽度 | 与指令一致 |
+| 宽度 | 与指令一致，无横向滚动 |
 | 图片 | 都在 `assets/` 下，路径没断 |
-| 令牌 | 无硬编码色值（OpenDesign 自己的自检会改一轮，仍漏的要指出） |
+| 令牌 | `:root` 之外无 `#hex` / `rgb()` / `hsl()`；用一条 `grep` 验，输出 0 |
 
 **文件数是第一条，也是最容易漏的一条。** 它红了，后面六条都不用看。
 
@@ -631,18 +666,16 @@ CLI 兜底见 `init-environment` skill 的 MCP 一节。
 
 **改完在页面规格的变更历史里记一行**（日期 + 改了什么 + 谁提的），版本号不动——**设计返工不是需求变更**。
 
-### 4.6 导出并记录
+### 4.6 交付并记录
 
 **交付物是两样：**
 
 ```text
 index.html            ← 入口，只有一个
-assets/               ← 图片等资源，必须一起拷，否则图片全断
+assets/               ← 图片等资源，必须一起交，否则图片全断
 ```
 
-`.file-versions/` 会随 OpenDesign 导出出现，但**已在 `.gitignore` 里，不入库**——它是工具的版本库，不是我们的产物。追溯靠 `git log` 与页面规格的变更历史。
-
-**图片是相对路径引用，只拷 HTML 等于交付一个图全裂的原型。**
+**图片是相对路径引用，只交 HTML 等于交付一个图全裂的原型。**
 
 然后写页面规格（从产物反推，不是从设计意图推）：
 
@@ -653,7 +686,7 @@ assets/               ← 图片等资源，必须一起拷，否则图片全断
 
 ### 4.7 完成判据
 
-- `01-设计/01-设计系统/01-设计系统.md` 写清用的哪一套、为什么；`01-设计/02-组件规范/01-组件规范.md` 写清每个组件的六种状态
+- `01-设计系统.md` 写清用的哪一套、为什么；`01-组件规范.md` 写清每个组件的六种状态
 - **`01-设计/03-原型图/` 里 `.html` 文件数 = 1**
 - 页面数与派发指令的界面清单一致
 - 每页四态齐，缺的写清楚缺什么、为什么不补
@@ -663,7 +696,7 @@ assets/               ← 图片等资源，必须一起拷，否则图片全断
 - **文首「放行」行是 `待确认`**——**门 1** 上人做的事：核对这些界面是不是实际要用的
 - 交活时说清「请核对界面是否符合实际使用场景」，不要只说「原型好了」
 
-**原型的定位必须写清：它是参考的样子，不是前端本身。** OpenDesign 导出的是 `window.DB` 全局变量 + 全局函数 + 假数据，**接真数据必须重写数据层**（换成 `fetch` 调真实接口）。交付时要在页面规格里写明这句，不要让下游以为「把 index.html 拷进 src/frontend 就能上线」。
+**原型的定位必须写清：它是参考的样子，不是前端本身。** 页面里是假数据层（`window.DB` 或直接写死的数组），**接真数据必须重写数据层**（换成 `fetch` 调真实接口）。交付时要在页面规格里写明这句，不要让下游以为「把 index.html 拷进 src/frontend 就能上线」。
 
 ## 五、可用工具
 
@@ -671,21 +704,22 @@ assets/               ← 图片等资源，必须一起拷，否则图片全断
 
 | 类型 | 名称 | 用途 | 流程 |
 |---|---|---|---|
-| 内置工具 | Read、Write、Edit、Bash | 写指令、拷产物、调 CLI | — |
-| **MCP** | **`open-design`** | **主力**：create_project / start_run / get_run / list_files / get_file | create_project → start_run → get_run 轮询 → list_files/get_file |
-| 工具 | `od` CLI | MCP 不可用时兜底，能力等价 | `od plugin run` / `od project list` / `od export` |
-| 内置工具 | Playwright | 打开产物、截图、走查交互、量参数 | — |
+| 内置工具 | Read、Write、Edit | 读素材包、写原型、改原型 | — |
+| 内置工具 | Bash | 跑 `ls` / `grep` / 起本地服务 | — |
+| 技能 | `webapp-testing`（Playwright） | 打开页面、截图、量尺寸字号、走查交互 | 公开页直接开；登录态页面用不了 |
+| 数据 | 素材库（152 套） | 令牌与组件 markup 来源 | 读 `DESIGN.md` → 抄 `tokens.css` → 抄 `components.html` |
 | 技能 | `find-skills` | 要做的事跟现有工具对不上时，用它现找 | 判断现有技能匹配不上 → 调用 → 按它说的做 |
-**截图与临时导出先落 `docs/99-tmp/设计-<任务>/`；只有 `index.html` 与 `assets/` 进 `docs/01-设计/03-原型图/`。**
+
+**参考站截图与走查截图先落 `docs/99-tmp/设计-<任务>/`；只有 `index.html` 与 `assets/` 进 `docs/01-设计/03-原型图/`。**
 
 ## 六、卡住时
 
 | 情况 | 报给谁 |
 |---|---|
 | 派发指令缺关键流程定义 | 编排者，退回让人再问（不自己加需求） |
-| 四态要求它做不到 | 编排者 + 人，定要不要降标准 |
-| OpenDesign 连接不上或端口变了 | 编排者，附上 `od mcp` 的报错原文 |
-| OpenDesign 吐了多个 html 而不是一个 | 编排者，附上文件清单；重新下指令，不自己拼 |
+| 四态要求做不到 | 编排者 + 人，定要不要降标准 |
+| 参考站拿不到（登录态、反爬） | 编排者，要截图或线上 CSS 的 `:root` |
+| 单文件改不动（超过 10 页或 300 KB） | 编排者，由他决定要不要拆源；**不自己拆** |
 | 品牌或视觉方向未定 | 编排者 + 人 |
 | 产物与界面清单对不上，改不动 | 编排者，可能范围本身写糊了 |
 `````
@@ -1056,7 +1090,7 @@ docs/03-架构/03-状态机/
 
 **前提是 schema 与系统架构已经定稿。** 表结构还在改，出的图一定要重画。
 
-**每一路的收据目录必须分开**，否则四路的 `candidate.json` 会互相覆盖：`docs/99-tmp/架构-<任务>-W<k>/03-receipts/`，与业务目录里的图文件名也按 `-W<k>` 对得上。
+**每一路的收据目录必须分开**，否则四路的收据会互相覆盖：`docs/99-tmp/架构-<任务>-W<k>/03-receipts/`，与业务目录里的图文件名也按 `-W<k>` 对得上。源规格同理放 `docs/99-tmp/架构-<任务>-W<k>/`。
 
 **状态机超过 4 个实体、ER 图超过 12 张表时，在该路内部再拆**——拆的是同一个 agent 的批次，不是再加一路。
 
@@ -1072,15 +1106,18 @@ docs/03-架构/03-状态机/
 | 外部系统 | 用 `external`，**放在边界框外** |
 | 分层隔离 | `boundaries` 用 `region` 或 `security-group`，必须表达真实隔离 |
 
-**三步：**
+**四步：**
 
-1. 写 `candidate.json`（typed JSON IR，不是 Mermaid）
-2. 跑 finalize 四校验
+1. 写源规格 `docs/99-tmp/架构-<任务>/architecture.json`（typed JSON IR，不是 Mermaid）
+2. 跑 finalize 四校验，收据用 `--out-dir` 送进 `99-tmp`
 3. 看 `visualReviewRecommendation`，有 crossings / detours 就按 hints 调 `pos` 重跑，**最多两轮**
+4. 业务目录只留 html + `.delivery.json`
 
 ```bash
 node ~/.agents/skills/archify/bin/archify.mjs finalize architecture \
-  candidate.json 03-架构/02-架构图示/01-<短名>_总览_v<版本>.html --quality showcase --json
+  docs/99-tmp/架构-<任务>/architecture.json \
+  docs/03-架构/02-架构图示/01-<短名>_总览_v<版本>.html --quality showcase --json \
+  --out-dir docs/99-tmp/架构-<任务>/03-receipts/
 ```
 
 **硬约束**：画布宽 ≤ 1240px（宽高比 ≥ 1.55 时到 1790px），**8–12 个节点**。画不下就拆图或缩范围。
@@ -1088,6 +1125,8 @@ node ~/.agents/skills/archify/bin/archify.mjs finalize architecture \
 **节点类型只能选 7 种**：`frontend`、`backend`、`database`、`cloud`、`security`、`messagebus`、`external`。
 
 **源 JSON 存 `docs/99-tmp/架构-<任务>/architecture.json`。**
+
+**业务目录里只许有 html 与它旁边的 `.delivery.json`。** 工具强制把溯源 sidecar 写在 html 同目录，`--out-dir` 搬不走；除此之外源规格、收据、截图一律在 `docs/99-tmp/`。**不要手改 html**——手改会让 sidecar 里的哈希对不上，`check` 报 `delivery/provenance-mismatch`。
 
 ### 4.11 用 Archify 出状态机
 
@@ -1104,7 +1143,8 @@ node ~/.agents/skills/archify/bin/archify.mjs finalize architecture \
 ```bash
 # 每个实体跑一次；收据必须带 --out-dir，否则 4 个 json 会落在 docs/03-架构/
 node ~/.agents/skills/archify/bin/archify.mjs finalize lifecycle \
-  candidate.json 03-架构/03-状态机/01-订单_状态机_v1.3.html \
+  docs/99-tmp/架构-<任务>/lifecycle-<实体>.json \
+  docs/03-架构/03-状态机/01-订单_状态机_v1.3.html \
   --quality showcase --json \
   --out-dir docs/99-tmp/架构-<任务>/03-receipts/
 ```
@@ -1138,7 +1178,8 @@ node ~/.agents/skills/archify/bin/archify.mjs finalize lifecycle \
 ```bash
 # 每张图跑一次；同样带 --out-dir
 node ~/.agents/skills/archify/bin/archify.mjs finalize erd \
-  candidate.json 03-架构/06-ER图/01-账号与商品_ER图_v1.3.html \
+  docs/99-tmp/架构-<任务>/erd-<N>-<域>.json \
+  docs/03-架构/06-ER图/01-账号与商品_ER图_v1.3.html \
   --quality standard --json \
   --out-dir docs/99-tmp/架构-<任务>/03-receipts/
 ```
@@ -1172,7 +1213,7 @@ node ~/.agents/skills/archify/bin/archify.mjs finalize erd \
 - 模块清单的**内部模块数**与 `03-架构/02-架构图示/01-<短名>_总览_v<版本>.html` 的非 `external` 节点数一致
 - 每条核心流程有 Mermaid 时序图，**图里只有正常路径、没有 `alt`**；失败分支写在紧跟其后的表里
 - 状态机有文字定义（`03-架构/01-系统架构/01-*.md` 第六节），**且每个有 `status` 列的实体各自出图**（按 schema 数，不许只画订单）
-- 所有出图产物 finalize 四校验全过；收据 json 进 `docs/99-tmp/架构-<任务>/03-receipts/`（并行出图时按路分 `-W<k>`），业务目录下无 `.json`
+- 所有出图产物 finalize 四校验全过；收据 json 进 `docs/99-tmp/架构-<任务>/03-receipts/`（并行出图时按路分 `-W<k>`），**业务目录除 `.html` 与 `.delivery.json` 外无 `.json`**：`find docs/03-架构 -name '*.json' ! -name '*.delivery.json'` 无输出
 - 每个产物都看过 `visualReviewRecommendation`，交叉已修或已报告
 - **ER 图覆盖 `schema.sql` 的全部 `CREATE TABLE`**：差集为空，或差集里每张表都在「图缺口清单」里写明原因
 - 数据库设计有枚举含义、不变量、回滚 SQL
@@ -1193,7 +1234,7 @@ node ~/.agents/skills/archify/bin/archify.mjs finalize erd \
 | 类型 | 名称 | 用途 | 流程 |
 |---|---|---|---|
 | 内置工具 | Read、Write、Edit、Grep、Glob、Bash | 写架构文档、跑 Archify CLI | — |
-| **skill + CLI** | **`archify`** | **出架构图示、状态机、ER 图**，每个产物四校验 | 每个写一份 candidate.json → 各跑一次 finalize（四校验）→ 看交叉建议 → 调坐标重跑。**finalize 必带 `--out-dir docs/99-tmp/架构-<任务>/03-receipts/`**，否则 4 个 json 收据会落在业务目录里 |
+| **skill + CLI** | **`archify`** | **出架构图示、状态机、ER 图**，每个产物四校验 | 每个写一份源规格进 `docs/99-tmp/架构-<任务>/` → 各跑一次 finalize（四校验，**必带 `--out-dir docs/99-tmp/架构-<任务>/03-receipts/`**）→ 看交叉建议 → 调坐标重跑。**业务目录只留 html + `.delivery.json`** |
 | 技能 | `superpowers:writing-plans` | 列方案比代价、写 ADR | 列 2–3 个方案 → 各写代价 → 定一个 → 按 Context/Decision/Consequences/Alternatives 落文 |
 | 技能 | `find-skills` | 要做的事跟现有工具对不上时，用它现找 | 判断现有技能匹配不上 → 调用 → 按它说的做 |
 | MCP | GitLab | 读现有代码结构、看历史变更 | — |
@@ -1860,7 +1901,7 @@ model: <provider>/<model>#low
 |---|---|
 | `deploy/` | 部署配置与脚本 |
 | `docs/06-运维/01-服务详细情况/01-服务详细情况.md` | 服务介绍 + 测试/生产两套环境全量实况 |
-| `docs/06-运维/02-部署拓扑/01-<环境>_部署拓扑.html` | **Archify 产物**：测试 + 生产，带归属与边界 |
+| `docs/06-运维/02-部署拓扑/01-<环境>_部署拓扑.html` | **Archify 产物**：测试 + 生产，带归属与边界；业务目录里只有它和它的 `.delivery.json` |
 | `docs/06-运维/03-运维手册/01-运维手册.md` | 查看、启停、改、新增、删除、备份、回滚、故障 |
 | `docs/06-运维/04-发布记录/01-发布记录.md` | 单份追加表 |
 | `docs/99-tmp/运维-*/` | 临时区；**技能产出的原料都放这里** |
@@ -1946,8 +1987,21 @@ docs/06-运维/02-部署拓扑/
 
 ```bash
 node ~/.agents/skills/archify/bin/archify.mjs finalize architecture \
-  candidate.json 06-运维/02-部署拓扑/01-<环境>_部署拓扑.html --quality showcase --json
+  docs/99-tmp/运维-<任务>/部署拓扑.json \
+  docs/06-运维/02-部署拓扑/01-<环境>_部署拓扑.html --quality showcase --json \
+  --out-dir docs/99-tmp/运维-<任务>/03-receipts/
 ```
+
+**四个文件的去向，只有两类进 `docs/`：**
+
+| 文件 | 去哪 |
+|---|---|
+| `01-<环境>_部署拓扑.html` | `06-运维/02-部署拓扑/`（**唯一进业务目录的产物**） |
+| `01-<环境>_部署拓扑.delivery.json` | 同上——**Archify 强制写在 html 旁边，`--out-dir` 搬不走**，是「这图不是手改的」封条 |
+| 源规格 `部署拓扑.json` | `docs/99-tmp/运维-<任务>/`，**不进业务目录** |
+| `finalize` / `finalize-summary` / `browser-check` 收据 | `docs/99-tmp/运维-<任务>/03-receipts/`（`--out-dir`） |
+
+**业务目录里除了 html 与那个 `.delivery.json`，不许有别的文件**（源 json、`*.visual-check.*`、截图都不许）。改图就改 `docs/99-tmp/` 里的源规格再跑一次 finalize——**不要手改 html**，手改会让 `.delivery.json` 里的哈希对不上，`check` 直接报 `delivery/provenance-mismatch`。
 
 **变量清单、规格表这些仍在 `06-运维/01-服务详细情况/01-服务详细情况.md`**，图只回答「跑在哪、归谁、怎么连」。
 
@@ -1963,6 +2017,7 @@ node ~/.agents/skills/archify/bin/archify.mjs finalize architecture \
 - 发布记录已追加一行
 - 服务详情、部署拓扑与运维手册与实际一致
 - 部署拓扑的 finalize 四校验全过
+- **`docs/06-运维/02-部署拓扑/` 下只有 `.html` 与 `.delivery.json`**：`find docs/06-运维/02-部署拓扑 -name '*.json' ! -name '*.delivery.json'` 无输出；源规格与收据都在 `docs/99-tmp/运维-<任务>/`
 - 每个 `database` 节点都在 `security-group` 里
 - 每条跨边界连线都写了机制（协议 + 端口）
 - **服务详细情况 / 部署拓扑 / 运维手册三份的文首「放行」行是 `待确认`**——**门 3** 上人做的事：核对「机器、端口、边界和真实环境一致吗」
@@ -1979,7 +2034,7 @@ node ~/.agents/skills/archify/bin/archify.mjs finalize architecture \
 | 类型 | 名称 | 用途 | 流程 |
 |---|---|---|---|
 | 内置工具 | Read、Write、Edit、Grep、Glob、Bash | 写文档、跑 Archify CLI | — |
-| **skill + CLI** | **`archify`** | **出部署拓扑图**，带归属与失效边界 | 用 `engineering_profile: deployment-ownership` → finalize → 核归属。**同样带 `--out-dir`，收据进 `99-tmp/`** |
+| **skill + CLI** | **`archify`** | **出部署拓扑图**，带归属与失效边界 | 用 `engineering_profile: deployment-ownership` → finalize → 核归属。**源规格放 `99-tmp/`，收据用 `--out-dir` 进 `99-tmp/`，业务目录只留 html + `.delivery.json`** |
 | 技能 | `anthropics:webapp-testing`、`superpowers:verification-before-completion` | 冒烟走页面、查证据 | 按冒烟清单逐条开页面点 → 每步截图 → 与预期逐条对照；要有截图与返回码 → 只有「部署成功」不算 → 写进发布记录 |
 | 技能 | `find-skills` | 要做的事跟现有技能对不上时，用它现找 | 判断现有技能匹配不上 → 调用 → 按它说的做 |
 | MCP | GitLab | 读部署日志、建标签 | — |

@@ -77,7 +77,7 @@
 
 | 角色 | 写全哪个目录 | 为什么不能省 |
 |---|---|---|
-| 设计 | `01-设计/` | 原型由 OpenDesign 生成，但**验收、单文件校验、组件规范、页面规格都是它的活** |
+| 设计 | `01-设计/` | 原型由**它自己写**，**验收、单文件校验、组件规范、页面规格都是它的活** |
 | 产品 | `02-产品/` | 只读原型 + 派发问答，**不读设计文档**，保证 CR1 的交叉核对有效 |
 | 架构 | `03-架构/` | 7 件产物；数据库设计里每张表都要写「与上游不一致处」；交活前要核 PRD 每条规则有没有落点 |
 | 开发 | `04-开发/` + `src/` | TD 先落盘、过门 2A，才有第一个 commit |
@@ -150,7 +150,7 @@ grep -c "四道门" ~/.config/opencode/agents/fullstack-workflow.md   # ≥ 1
 | 小改动也开三阶段 | 选错 agent | 手动切 `build`，这是设计行为不是 bug |
 | 角色调不出来 | 该角色缺 `mode: subagent` | 检查 frontmatter |
 | 一次派了多个角色 | 没读到「一次只派一个环节」 | 确认职责链 |
-| OpenDesign 连不上 | daemon 没开或端口变了 | 重查端口改 `--daemon-url` |
+| 找不到设计素材目录 | 应用升级改了 bundle 结构 | `find "/Applications/Open Design.app" -type d -name design-systems` 重找 |
 | Archify 安装超时 | 没走代理，或源写成 `archify.si` | 导出 `https_proxy`；源写 `https://archify.si` |
 | Archify 说图不好看但门都过了 | 有交叉连线没修 | 看 `visualReviewRecommendation` 调 `pos` 重跑 |
 | 部署拓扑报 `deployment-private-state` | 数据库没放进 security-group | 每个环境一个私网安全组，包住应用 + 数据库 |

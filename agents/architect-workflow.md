@@ -174,7 +174,7 @@ docs/03-架构/03-状态机/
 
 **前提是 schema 与系统架构已经定稿。** 表结构还在改，出的图一定要重画。
 
-**每一路的收据目录必须分开**，否则四路的 `candidate.json` 会互相覆盖：`docs/99-tmp/架构-<任务>-W<k>/03-receipts/`，与业务目录里的图文件名也按 `-W<k>` 对得上。
+**每一路的收据目录必须分开**，否则四路的收据会互相覆盖：`docs/99-tmp/架构-<任务>-W<k>/03-receipts/`，与业务目录里的图文件名也按 `-W<k>` 对得上。源规格同理放 `docs/99-tmp/架构-<任务>-W<k>/`。
 
 **状态机超过 4 个实体、ER 图超过 12 张表时，在该路内部再拆**——拆的是同一个 agent 的批次，不是再加一路。
 
@@ -190,15 +190,18 @@ docs/03-架构/03-状态机/
 | 外部系统 | 用 `external`，**放在边界框外** |
 | 分层隔离 | `boundaries` 用 `region` 或 `security-group`，必须表达真实隔离 |
 
-**三步：**
+**四步：**
 
-1. 写 `candidate.json`（typed JSON IR，不是 Mermaid）
-2. 跑 finalize 四校验
+1. 写源规格 `docs/99-tmp/架构-<任务>/architecture.json`（typed JSON IR，不是 Mermaid）
+2. 跑 finalize 四校验，收据用 `--out-dir` 送进 `99-tmp`
 3. 看 `visualReviewRecommendation`，有 crossings / detours 就按 hints 调 `pos` 重跑，**最多两轮**
+4. 业务目录只留 html + `.delivery.json`
 
 ```bash
 node ~/.agents/skills/archify/bin/archify.mjs finalize architecture \
-  candidate.json 03-架构/02-架构图示/01-<短名>_总览_v<版本>.html --quality showcase --json
+  docs/99-tmp/架构-<任务>/architecture.json \
+  docs/03-架构/02-架构图示/01-<短名>_总览_v<版本>.html --quality showcase --json \
+  --out-dir docs/99-tmp/架构-<任务>/03-receipts/
 ```
 
 **硬约束**：画布宽 ≤ 1240px（宽高比 ≥ 1.55 时到 1790px），**8–12 个节点**。画不下就拆图或缩范围。
@@ -206,6 +209,8 @@ node ~/.agents/skills/archify/bin/archify.mjs finalize architecture \
 **节点类型只能选 7 种**：`frontend`、`backend`、`database`、`cloud`、`security`、`messagebus`、`external`。
 
 **源 JSON 存 `docs/99-tmp/架构-<任务>/architecture.json`。**
+
+**业务目录里只许有 html 与它旁边的 `.delivery.json`。** 工具强制把溯源 sidecar 写在 html 同目录，`--out-dir` 搬不走；除此之外源规格、收据、截图一律在 `docs/99-tmp/`。**不要手改 html**——手改会让 sidecar 里的哈希对不上，`check` 报 `delivery/provenance-mismatch`。
 
 ### 4.11 用 Archify 出状态机
 
@@ -222,7 +227,8 @@ node ~/.agents/skills/archify/bin/archify.mjs finalize architecture \
 ```bash
 # 每个实体跑一次；收据必须带 --out-dir，否则 4 个 json 会落在 docs/03-架构/
 node ~/.agents/skills/archify/bin/archify.mjs finalize lifecycle \
-  candidate.json 03-架构/03-状态机/01-订单_状态机_v1.3.html \
+  docs/99-tmp/架构-<任务>/lifecycle-<实体>.json \
+  docs/03-架构/03-状态机/01-订单_状态机_v1.3.html \
   --quality showcase --json \
   --out-dir docs/99-tmp/架构-<任务>/03-receipts/
 ```
@@ -256,7 +262,8 @@ node ~/.agents/skills/archify/bin/archify.mjs finalize lifecycle \
 ```bash
 # 每张图跑一次；同样带 --out-dir
 node ~/.agents/skills/archify/bin/archify.mjs finalize erd \
-  candidate.json 03-架构/06-ER图/01-账号与商品_ER图_v1.3.html \
+  docs/99-tmp/架构-<任务>/erd-<N>-<域>.json \
+  docs/03-架构/06-ER图/01-账号与商品_ER图_v1.3.html \
   --quality standard --json \
   --out-dir docs/99-tmp/架构-<任务>/03-receipts/
 ```
@@ -290,7 +297,7 @@ node ~/.agents/skills/archify/bin/archify.mjs finalize erd \
 - 模块清单的**内部模块数**与 `03-架构/02-架构图示/01-<短名>_总览_v<版本>.html` 的非 `external` 节点数一致
 - 每条核心流程有 Mermaid 时序图，**图里只有正常路径、没有 `alt`**；失败分支写在紧跟其后的表里
 - 状态机有文字定义（`03-架构/01-系统架构/01-*.md` 第六节），**且每个有 `status` 列的实体各自出图**（按 schema 数，不许只画订单）
-- 所有出图产物 finalize 四校验全过；收据 json 进 `docs/99-tmp/架构-<任务>/03-receipts/`（并行出图时按路分 `-W<k>`），业务目录下无 `.json`
+- 所有出图产物 finalize 四校验全过；收据 json 进 `docs/99-tmp/架构-<任务>/03-receipts/`（并行出图时按路分 `-W<k>`），**业务目录除 `.html` 与 `.delivery.json` 外无 `.json`**：`find docs/03-架构 -name '*.json' ! -name '*.delivery.json'` 无输出
 - 每个产物都看过 `visualReviewRecommendation`，交叉已修或已报告
 - **ER 图覆盖 `schema.sql` 的全部 `CREATE TABLE`**：差集为空，或差集里每张表都在「图缺口清单」里写明原因
 - 数据库设计有枚举含义、不变量、回滚 SQL
@@ -311,7 +318,7 @@ node ~/.agents/skills/archify/bin/archify.mjs finalize erd \
 | 类型 | 名称 | 用途 | 流程 |
 |---|---|---|---|
 | 内置工具 | Read、Write、Edit、Grep、Glob、Bash | 写架构文档、跑 Archify CLI | — |
-| **skill + CLI** | **`archify`** | **出架构图示、状态机、ER 图**，每个产物四校验 | 每个写一份 candidate.json → 各跑一次 finalize（四校验）→ 看交叉建议 → 调坐标重跑。**finalize 必带 `--out-dir docs/99-tmp/架构-<任务>/03-receipts/`**，否则 4 个 json 收据会落在业务目录里 |
+| **skill + CLI** | **`archify`** | **出架构图示、状态机、ER 图**，每个产物四校验 | 每个写一份源规格进 `docs/99-tmp/架构-<任务>/` → 各跑一次 finalize（四校验，**必带 `--out-dir docs/99-tmp/架构-<任务>/03-receipts/`**）→ 看交叉建议 → 调坐标重跑。**业务目录只留 html + `.delivery.json`** |
 | 技能 | `superpowers:writing-plans` | 列方案比代价、写 ADR | 列 2–3 个方案 → 各写代价 → 定一个 → 按 Context/Decision/Consequences/Alternatives 落文 |
 | 技能 | `find-skills` | 要做的事跟现有工具对不上时，用它现找 | 判断现有技能匹配不上 → 调用 → 按它说的做 |
 | MCP | GitLab | 读现有代码结构、看历史变更 | — |

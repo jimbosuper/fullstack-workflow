@@ -157,7 +157,7 @@ model: <provider>/<model>#high     # ← 改这里
 |---|---|---|
 | **主 agent** | `#high` | 编排者要读整套产物、判差集、决定派谁；**别降到 low** |
 | 产品 | `#low` | 主要是提问与整理，不需要深推 |
-| 设计 | `#high` | 要读派发指令、验收 OpenDesign 产物、校验单文件与四态 |
+| 设计 | `#high` | 要读派发指令、自己写原型、校验单文件与四态 |
 | 架构 | `#high` | 结构与数据模型错了下游全废 |
 | 全栈开发 | `#high` | 实现 + 自测 |
 | 测试 | `#low` | 按 TP 逐条跑 |
@@ -644,7 +644,7 @@ docs/
 ├─ 01-设计/                              ── 设计角色 · 门 1
 │  ├─ 01-设计系统/01-设计系统.md        项目级 · 用哪一套、令牌、偏差
 │  ├─ 02-组件规范/01-组件规范.md        项目级 · 跨页复用的组件与状态矩阵
-│  ├─ 03-原型图/                        OpenDesign 导出；单端时只有一个 html
+│  ├─ 03-原型图/                        设计角色直接写；单端时只有一个 html
 │  │  ├─ index.html                    单文件 + hash 路由
 │  │  ├─ assets/
 │  │  └─ .file-versions/              工具内部版本库，不入库
@@ -764,7 +764,7 @@ HTML（带版本，不带日期）：
 
 **一个产物一个目录，文件名 `NN-<短名>_<类型>_v<版本>_<日期>.md`。** `NN` 是增补序号，不是版本号。
 
-四条硬约束：
+五条硬约束：
 
 | 约束 | 说明 |
 |---|---|
@@ -772,8 +772,13 @@ HTML（带版本，不带日期）：
 | **链上产物全链同版本** | 升版本三步：整批 cp 到新号 → 改内容 → 旧的搬进 `99-归档/版本/` |
 | **图目录里不建 `index.html`** | 图打开就是内容；要看「哪张图讲什么」，去归属文档的表格 |
 | **`index.html` 只在 `03-原型图/`** | 全项目唯一例外，且它要么是原型本身，要么是多端时的导航页 |
+| **扩展名白名单** | 业务目录叶子层只放 `.md`；图目录只放 Archify 的 `.html` 与同名 `.delivery.json`，**其余 Archify json 一律在 `99-tmp/`** |
 
-**扩展名白名单**：业务目录的叶子层只放 `.md`；图目录（`03-架构/02-架构图示/`、`03-状态机/`、`06-ER图/`、`06-运维/02-部署拓扑/`）**只放 Archify 产物 html，不许 `.json`**；Archify 的收据统一进 `99-tmp/<角色>-<任务>/03-receipts/`。
+**`.delivery.json` 是唯一豁免**：Archify 强制把它写在 html 同目录（`--out-dir` 搬不走），它是「这张图不是手改的」封条。源规格 `99-tmp/<角色>-<任务>/<图名>.json`、收据 `99-tmp/<角色>-<任务>/03-receipts/`。交活前查一遍：
+
+```bash
+find docs/03-架构 docs/06-运维 -name '*.json' ! -name '*.delivery.json'   # 必须无输出
+```
 
 #### 4.3.5 归档：有效的判据是位置，不是状态字段
 
@@ -817,7 +822,7 @@ HTML（带版本，不带日期）：
 | 工具 | 形态 | 谁用 | 装法 |
 |---|---|---|---|
 | `grill-me` / `grilling` | skill | 产品 | `npx skills add mattpocock/skills --skill=grill-me --skill=grilling --agent opencode --global` |
-| `open-design` | MCP + CLI | 设计 | 见下 |
+| Open Design 桌面版 | 应用（只取素材） | 设计 | 见下 |
 | `archify` | skill + CLI | 架构 / 运维 | `npx skills add https://archify.si --skill archify --agent opencode --global --copy --yes` |
 | 飞书项目 / GitLab / Context7 / Postgres / Sentry / 阿里云 | MCP | 各角色 | `opencode mcp add <name> --global --url <url>` |
 
@@ -825,33 +830,48 @@ HTML（带版本，不带日期）：
 
 **不装 `grill-with-docs`。** 它往仓库根写 `GLOSSARY.md`、往**它自己的** `docs/adr/` 写 ADR，和本套的 `docs/02-产品/05-产品术语表/01-产品术语表.md` / `docs/03-架构/07-ADR重要决策/` 是两套。两套术语表同时存在比没有更糟。
 
-### 5.1 OpenDesign（设计角色出原型）
+### 5.1 Open Design 桌面版（只为取素材）
 
-官方 `od mcp install opencode` 生成的配置**不能直接用**，有两个坑：`od` 在 macOS 上被 `/usr/bin/od`（八进制 dump）占住；daemon 端口随机，不一定是 7456。
+**设计角色自己写原型，不经过它的生成器。** 桌面版在这里只提供一样东西：**152 套设计素材**。
 
 ```bash
-# 1. 打开桌面版，daemon 必须开着
-open -a "Open Design"
-
-# 2. 查实际端口
-lsof -nP -iTCP -sTCP:LISTEN | grep -i design
+ls "/Applications/Open Design.app/Contents/Resources/open-design/design-systems/" | head
+find "/Applications/Open Design.app" -type d -name design-systems -maxdepth 6   # 应用升级后路径变了用这条重找
 ```
 
+| 项 | 事实 |
+|---|---|
+| 套数 | **152 套**，一套一个目录 |
+| 每套都有 | `DESIGN.md`（英文）、`tokens.css`、`components.html`、`components.manifest.json`、`USAGE.md` |
+| 中文规范 | **只有 23 套**有 `DESIGN-zh.md`（airbnb / apple / figma / github / notion / stripe / vercel 等） |
+| 性质 | `inspired by` 的**策展复刻**，不是官方设计系统；`USAGE.md` 明写不许声称是原厂规范 |
+
+**三步用法**（`USAGE.md` 写的也是这个顺序）：
+
+```text
+1. 读 DESIGN.md    → 视觉意图、字号字重、阴影、禁止项
+2. tokens.css 原样抄进 index.html 的 :root   ← 一个值都不改
+3. components.html → 需要精确 markup 时照着抄
+```
+
+**有参考站时参考站优先**，素材是「手上没有参考站时的起手式」。抄进 `:root` 之后项目不再依赖 `.app`，所以素材包不拷进仓库；`01-设计系统.md` 记套名、应用版本与路径即可。
+
+**可选：让它出首版草稿（MCP）。默认不配。** 真要配，`node` 与 `daemon-cli.mjs` 都用绝对路径，`--daemon-url` 写真实端口（端口每次重开桌面版都可能变，用 `lsof -nP -iTCP -sTCP:LISTEN | grep -i design` 查）：
+
 ```jsonc
-// 3. 写进 ~/.config/opencode/opencode.json 的 mcp 段
 "open-design": {
   "type": "local",
   "command": [
     "/Users/<你>/.local/bin/node",
     "/Applications/Open Design.app/Contents/Resources/app/prebundled/daemon/daemon-cli.mjs",
     "mcp",
-    "--daemon-url", "http://127.0.0.1:<上一步查到的端口>"
+    "--daemon-url", "http://127.0.0.1:<端口>"
   ],
   "enabled": true
 }
 ```
 
-**三个必须**：`node` 用绝对路径、`daemon-cli.mjs` 用绝对路径、`--daemon-url` 写真实端口。少一样就连不上。**端口每次重开桌面版都可能变**，连不上先重查端口。
+**`start_run` 必须显式传 `agent: "opencode"`。** 不传会落到默认 `agentId: "amr"`（最低档模型）。
 
 ### 5.2 Archify（架构与运维出图）
 
@@ -861,11 +881,12 @@ skill + Node CLI，不是 MCP。`npx skills add` 那一步**源必须写 `https:
 node ~/.agents/skills/archify/bin/archify.mjs doctor   # 20 多项全 [ok] 才算装好
 
 node ~/.agents/skills/archify/bin/archify.mjs finalize architecture \
-  candidate.json 02-架构图示.html --quality showcase --json \
+  docs/99-tmp/架构-<任务>/architecture.json \
+  03-架构/02-架构图示/01-<短名>_总览_v<版本>.html --quality showcase --json \
   --out-dir docs/99-tmp/架构-<任务>/03-receipts/
 ```
 
-四条硬约束：
+六条硬约束：
 
 | 约束 | 值 |
 |---|---|
@@ -873,6 +894,8 @@ node ~/.agents/skills/archify/bin/archify.mjs finalize architecture \
 | 表数（ER） | 一张 **8–12 张表**，超过就拆图 |
 | 画布宽 | ≤ 1240px（宽高比 ≥ 1.55 时可到 1790px） |
 | 收据位置 | `--out-dir` 指到 `99-tmp`，**不许落在业务目录** |
+| 源规格位置 | 源 json 也放 `99-tmp/<角色>-<任务>/`，**不进业务目录** |
+| 业务目录只留 | `.html` + 同名 `.delivery.json`（工具强制，搬不走）；其余一律 `99-tmp/` |
 
 **一次 `finalize` 只能出一种图。** 架构、状态机、ER 是三个独立文件——`meta.views` 只是同一张图的聚焦切换，不是把两种图拼一起。**流程时序图仍然用 Mermaid 写在 `01-系统架构.md` 里**：它数量多、改得勤、要对着读，做成 HTML 不划算。
 
@@ -895,7 +918,7 @@ node ~/.agents/skills/archify/bin/archify.mjs finalize architecture \
 | `AGENTS.md` 装完少了分级和门的规则 | 装的是旧版（12 节，门规则塞在全局） | 重新 `cp templates/AGENTS.md`；验 `grep -c "^## "` = **9** |
 | `AGENTS.md` 里写「三道门」「八道门」或「任务分级」 | 门规则被塞进了全局 | 用 `templates/AGENTS.md` 覆盖；验 `grep -c "^## "` = 9 且搜不到「任务分级」 |
 | 睡一觉让它跑完，早上全是返工 | 门必须人过 | 不设预授权批量过门，见 3.8 |
-| OpenDesign 连不上 | daemon 端口变了，或没开桌面版 | 重查端口改 `--daemon-url` |
+| 找不到设计素材目录 | 应用升级改了 bundle 结构 | `find "/Applications/Open Design.app" -type d -name design-systems` 重找 |
 | Archify 报 clone timeout | 没走代理，或源写成 `archify.si` | 导出 `https_proxy`；源写 `https://archify.si` |
 | Archify 图不好看但校验全过 | 有交叉连线没修 | 看 `visualReviewRecommendation` 的 hints，调 `pos` 重跑 |
 | 部署拓扑报 `deployment-private-state` | 数据库没放进 security-group | 每个环境建一个私网安全组，包住应用 + 数据库 |
@@ -917,7 +940,8 @@ node ~/.agents/skills/archify/bin/archify.mjs finalize architecture \
 | 5 | 各角色「可用工具」表 + `init-environment` 4.1 | 沿用源文件写法 `superpowers:brainstorming` / `mattpocock:grill-me`，但 OpenCode 的 skill ID 是目录名，本机装的是扁平名（`brainstorming`、`executing-plans`…）。**要调用得写扁平名**；`code-review`、`find-skills` 本仓库不提供 |
 | 6 | 外部 skill 依赖 | `superpowers:*` 系列与 `anthropics:webapp-testing` 需先 `/plugin marketplace add obra/superpowers` 与 `anthropics/skills`。装法已写进 `init-environment` 4.1 与第五节，但**不是本仓库自带** |
 | 7 | `doc-templates/00-readme.md` | 状态表 18 种（对应三阶段），「八种固定」的说法已删。**状态名仍需按项目实际增删，但增删要同步改角色定义与审查结论** |
-| 8 | 本仓库无 LICENSE、无 CI | 对外分发前需定；目前靠 `docs/99-tmp/` 下两个脚本人工查双写一致性与占位残留（**它们不入库**） |
+| 8 | 设计素材 | 152 套素材在 `Open Design.app` 内，**应用升级可能改路径**；`03-原型图/index.html` 抄进 `:root` 后项目不再依赖它 |
+| 9 | 本仓库无 LICENSE、无 CI | 对外分发前需定；目前靠 `docs/99-tmp/` 下两个脚本人工查双写一致性与占位残留（**它们不入库**） |
 
 ---
 
