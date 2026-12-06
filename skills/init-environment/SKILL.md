@@ -103,7 +103,7 @@ cp templates/AGENTS.md ~/.config/opencode/AGENTS.md
 
 ## 四、MCP 与 CLI 工具
 
-**先装通用的（skills 市场 + 常用 MCP），再单独处理两件事：Open Design 桌面版的素材、Archify 出图。**
+**先装通用的（skills 市场 + 常用 MCP），再单独装 Archify（架构与运维出图）。**
 
 ```bash
 # 技能来源
@@ -131,7 +131,7 @@ opencode mcp add gitlab --global --url https://gitlab.example.com/api/v4/mcp
 | 角色 | skill | MCP |
 |---|---|---|
 | **产品** | `mattpocock:grill-me`（提问主力，见上面的限制）、`superpowers:brainstorming`（起草候选方案）、`superpowers:writing-plans`（落成带验收标准的文档） | 飞书项目、Context7 |
-| **设计** | `find-skills` | **Playwright**（看站、截图、量参数）；素材包用 Read 直读 |
+| **设计** | `find-skills` | **Playwright**（看站、截图、量参数） |
 | **架构** | `superpowers:writing-plans`（写 ADR）、**`archify`（出图，skill + CLI）** | GitLab、Context7、Postgres |
 | **全栈开发** | `superpowers:test-driven-development`、`superpowers:systematic-debugging`、`superpowers:executing-plans` | GitLab、Context7、Postgres、Chrome DevTools |
 | **测试** | `anthropics:webapp-testing`（浏览器验证）、`superpowers:verification-before-completion` | GitLab、Postgres |
@@ -142,48 +142,17 @@ opencode mcp add gitlab --global --url https://gitlab.example.com/api/v4/mcp
 
 **Archify 的一切 json 都在 `docs/99-tmp/`**：源规格 `<角色>-<任务>/<图名>.json`，收据用 `--out-dir <角色>-<任务>/03-receipts/`。**业务目录只留 html 和它旁边的 `.delivery.json`**（后者工具强制生成，`--out-dir` 搬不走）。
 
-### 4.2 Open Design 桌面版（只为取素材）
+### 4.2 设计角色的工具：Playwright + 参考站
 
-**设计角色自己写原型，不经过它的生成器。** 桌面版在这里只提供一样东西：**152 套设计素材**。
+**没有需要单独安装的设计工具。** 设计角色的做法是「读对标、量数值、自己写 HTML」，靠内置 Read/Write/Edit/Bash 加 Playwright 就够。
 
-```bash
-ls "/Applications/Open Design.app/Contents/Resources/open-design/design-systems/" | head
-find "/Applications/Open Design.app" -type d -name design-systems -maxdepth 6   # 应用升级后路径变了用这条重找
-```
-
-| 项 | 事实 |
+| 要拿什么 | 怎么拿 |
 |---|---|
-| 套数 | **152 套**，一套一个目录 |
-| 每套都有 | `DESIGN.md`（英文）、`tokens.css`、`components.html`、`components.manifest.json`、`USAGE.md` |
-| 中文规范 | **只有 23 套**有 `DESIGN-zh.md`（airbnb / apple / figma / github / notion / stripe / vercel 等） |
-| 性质 | `inspired by` 的**策展复刻**，不是官方设计系统；`USAGE.md` 明写不许声称是原厂规范 |
+| 对标站的截图、尺寸、字号、间距 | Playwright 打开公开页，量并截图 |
+| 对标站的令牌（颜色/圆角/阴影） | `webfetch` 拿 HTML 与内联 CSS，或浏览器里看 computed style |
+| 登录态页面 | **拿不到**，找编排者要截图或线上 CSS（见 design skill 4.3） |
 
-**三步用法**（`USAGE.md` 写的也是这个顺序）：
-
-```text
-1. 读 DESIGN.md    → 视觉意图、字号字重、阴影、禁止项
-2. tokens.css 原样抄进 index.html 的 :root   ← 一个值都不改
-3. components.html → 需要精确 markup 时照着抄
-```
-
-**有参考站时参考站优先**，素材是「手上没有参考站时的起手式」。抄进 `:root` 之后项目不再依赖 `.app`，所以素材包不拷进仓库；`01-设计系统.md` 记套名、应用版本与路径即可。
-
-**可选：让它出首版草稿（MCP）。默认不配。** 真要配，`node` 与 `daemon-cli.mjs` 都用绝对路径，`--daemon-url` 写真实端口（端口每次重开桌面版都可能变，用 `lsof -nP -iTCP -sTCP:LISTEN | grep -i design` 查）：
-
-```jsonc
-"open-design": {
-  "type": "local",
-  "command": [
-    "/Users/<你>/.local/bin/node",
-    "/Applications/Open Design.app/Contents/Resources/app/prebundled/daemon/daemon-cli.mjs",
-    "mcp",
-    "--daemon-url", "http://127.0.0.1:<端口>"
-  ],
-  "enabled": true
-}
-```
-
-**`start_run` 必须显式传 `agent: "opencode"`。** 不传会落到默认 `agentId: "amr"`（最低档模型），这是实测出来的。
+**Playwright 的浏览器内核要用 `webapp-testing` skill 那套装法**，装不上时报编排者——不要临时 `npm i playwright` 绕过（版本与内核不匹配会浪费一整轮）。
 
 ### 4.3 Archify（架构角色与运维角色出图）
 
@@ -317,5 +286,5 @@ ls ~/.config/opencode/agents/
 | 技能不触发 | `description` 与实际任务不匹配 | 改 description，写清触发场景 |
 | MCP 显示 needs authentication | 远程 server 要 OAuth | 会话里跑 `/mcps` 登录 |
 | 子代理读不到文件 | 路径写成了相对当前目录 | 一律用项目根开始的相对路径 |
-| 找不到素材目录 | 应用升级改了 bundle 结构 | `find "/Applications/Open Design.app" -type d -name design-systems` 重找 |
+| 设计角色拿不到对标站的截图 | Playwright 内核没装或页面要登录 | 装 `webapp-testing` 的浏览器；登录态找编排者要截图 |
 | Archify 图不好看但门都过了 | 有交叉连线没修 | 看 `visualReviewRecommendation` 的 hints |
