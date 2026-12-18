@@ -97,7 +97,7 @@ cp templates/AGENTS.md ~/.config/opencode/AGENTS.md
 
 **如果已有 AGENTS.md，先看当前内容再决定覆盖还是合并**——直接覆盖会冲掉用户自己写的规则。
 
-**但旧版必须换掉。** 门规则已经搬出了全局：全局只剩 9 节地板，**四道门、六个停点**这套规则在 `agents/fullstack-workflow.md` 里（门 1 设计与产品 / 门 2A 方案 / 门 2B 实现 / 门 3 验证与发布），统一叫「放行」。旧版讲的是**八道门**（门 3 = 架构、门 7 = 验收），更早的讲「四道门」、用「已批准」。**几套门并存，agent 会按旧的那套做事。**
+**但旧版必须换掉。** 门规则已经搬出了全局：全局只剩 9 节地板，**四道门、六个固定停点、波次试看**这套规则在 `agents/fullstack-workflow.md` 里（门 1 设计与产品 / 门 2A 方案 / 门 2B 实现 / 门 3 验证与发布），统一叫「放行」。旧版讲的是**八道门**（门 3 = 架构、门 7 = 验收），更早的讲「四道门」、用「已批准」。**几套门并存，agent 会按旧的那套做事。**
 
 认结构看三条：`grep -c "^## "` 应为 **9**（12 说明门规则还在全局）；`grep -c "任务分级"` 应为 **0**；`grep -c "四道门" ~/.config/opencode/agents/fullstack-workflow.md` 应 ≥ 1。
 
@@ -185,7 +185,7 @@ node ~/.agents/skills/archify/bin/archify.mjs doctor
 ```bash
 node ~/.agents/skills/archify/bin/archify.mjs finalize architecture \
   docs/99-tmp/架构-<任务>/architecture.json \
-  docs/03-架构/02-架构图示/01-<短名>_总览_v<版本>.html --quality showcase --json \
+  docs/03-架构/02-架构图示/v<版本>/01-<短名>_总览_v<版本>.html --quality showcase --json \
   --out-dir docs/99-tmp/架构-<任务>/03-receipts/
 ```
 
@@ -214,14 +214,14 @@ node ~/.agents/skills/archify/bin/archify.mjs finalize architecture \
 
 | 图 | Archify 类型 | 产物 | 谁产出 |
 |---|---|---|---|
-| 架构图示（逻辑架构 + 系统上下文） | `architecture` | `03-架构/02-架构图示/01-<短名>_总览_v<版本>.html` | 架构角色 |
-| 状态机 | `lifecycle` | `03-架构/03-状态机/01-<实体>_状态机_v<版本>.html`（每个实体一张，恒为目录） | 架构角色 |
-| ER 图（全字段表结构） | `erd` | `03-架构/06-ER图/01-<域>_ER图_v<版本>.html`（一张 8–12 表） | 架构角色 |
+| 架构图示（逻辑架构 + 系统上下文） | `architecture` | `03-架构/02-架构图示/v<版本>/01-<短名>_总览_v<版本>.html` | 架构角色 |
+| 状态机 | `lifecycle` | `03-架构/03-状态机/v<版本>/01-<实体>_状态机_v<版本>.html`（每个实体一张，恒为目录） | 架构角色 |
+| ER 图（全字段表结构） | `erd` | `03-架构/06-ER图/v<版本>/01-<域>_ER图_v<版本>.html`（一张 8–12 表） | 架构角色 |
 | 部署拓扑（测试 + 生产，各一个区域 + 私网） | `architecture` + `engineering_profile: deployment-ownership` | `06-运维/02-部署拓扑/01-<环境>_部署拓扑.html` | 运维角色 |
 
 **一次 `finalize` 只能出一种图。** Archify 的 `meta.views` 是同一张图的聚焦切换（比如只高亮某几个节点），不是把架构图和状态机拼在一起——两者 schema 完全不同。所以架构、状态机、ER 是三个独立文件。
 
-**流程时序图仍然用 Mermaid 写在 `03-架构/01-系统架构/01-*.md` 里。** 它数量多、改得勤、要对着读，做成 HTML 不划算。
+**流程时序图仍然用 Mermaid 写在 `03-架构/01-系统架构/v<版本>/01-*.md` 里。** 它数量多、改得勤、要对着读，做成 HTML 不划算。
 
 ## 五、装完怎么验
 

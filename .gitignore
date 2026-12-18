@@ -14,3 +14,9 @@ node_modules/
 
 # 临时区（本仓库自己的临时脚本也不入库）
 docs/99-tmp/
+
+# Archify 本地源稿与收据（只提交最终 HTML）
+/.archify/
+/*.finalize.json
+/*.finalize-summary.json
+/*.delivery.json
